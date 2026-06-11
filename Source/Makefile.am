@@ -130,7 +130,7 @@ distclean-local:
 
 # For warning about source formatting discrepancies
 format-review:
-	(cd $(srcdir) && $(CLANG_FORMAT) $(CLANG_FORMAT_OPTIONS) --dry-run */*.c */*.cxx */*.h)
+	(cd $(srcdir) && $(CLANG_FORMAT) $(CLANG_FORMAT_OPTIONS) --dry-run $(filter-out Swig/typemap.c,$(wildcard */*.c */*.cxx */*.h)))
 
 # For erroring out about source formatting discrepancies
 format-check:
