@@ -1,0 +1,50 @@
+name: wasm-js
+
+on:
+  push:
+    paths:
+      - 'Source/**'
+      - 'Lib/**'
+      - 'Examples/test-suite/wasm_js/**'
+      - 'configure.ac'
+      - 'Makefile.in'
+      - '.github/workflows/wasm-js.yml'
+  pull_request:
+    branches: master
+    paths:
+      - 'Source/**'
+      - 'Lib/**'
+      - 'Examples/test-suite/wasm_js/**'
+      - 'configure.ac'
+      - 'Makefile.in'
+      - '.github/workflows/wasm-js.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wasm-js:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install build and type checking tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake bison libpcre2-dev emscripten node-typescript node-gyp
+          tool_path=$(ls -d $RUNNER_TOOL_CACHE/node/22.*/*/bin 2> /dev/null | head -1)
+          echo "$tool_path" >> $GITHUB_PATH
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 5.0.7
+          "$RUNNER_TEMP/emsdk/emsdk" activate 5.0.7
+      - name: Build and test
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          ./autogen.sh
+          ./configure --without-alllang --with-javascript
+          make -j2
+          make -C Examples/test-suite/wasm_js -k -s check

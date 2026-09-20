@@ -429,6 +429,7 @@ maintainer-clean:
 	@rm -f $(srcdir)/Lib/swigwarn.swg
 	@echo distcleaning
 	@$(MAKE) $(FLAGS) distclean-helper
+	rm -f Examples/test-suite/wasm_js/Makefile
 
 check-maintainer-clean: maintainer-clean
 	@if test "x$(srcdir)" = "x."; then \

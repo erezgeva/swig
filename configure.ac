@@ -1348,6 +1348,13 @@ else
   fi
 
   #----------------------------------------------------------------
+  # Look for WebAssembly tools
+  #----------------------------------------------------------------
+
+  AC_CHECK_PROGS([EMCXX], [em++])
+  AC_CHECK_PROGS([TSC], [tsc])
+
+  #----------------------------------------------------------------
   # Look for JavaScriptCore (Webkit) settings
   #----------------------------------------------------------------
 
@@ -2779,6 +2786,7 @@ AC_CONFIG_FILES([
     Examples/test-suite/ruby/Makefile
     Examples/test-suite/scilab/Makefile
     Examples/test-suite/tcl/Makefile
+    Examples/test-suite/wasm_js/Makefile
     Source/Makefile
     Tools/javascript/Makefile
 ])

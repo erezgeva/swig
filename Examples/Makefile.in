@@ -684,6 +684,8 @@ JAVAFLAGS = @JAVAFLAGS@
 JAVAC_OPTIONS = @JAVAC_OPTIONS@
 JAVA = @JAVA@
 JAVAC = @JAVAC@ -d .
+EMCXX = @EMCXX@
+TSC = @TSC@
 
 # ----------------------------------------------------------------
 # Build a java dynamically loadable module (C)
@@ -748,21 +750,15 @@ NODEJS = @NODEJS@
 NODEGYP = @NODEGYP@
 ifneq (, $(ENGINE))
     JSENGINE=$(ENGINE)
-else
-ifneq (, $(NODEJS))
+else ifneq (, $(NODEJS))
     JSENGINE=node
-else
-ifneq (, @JSCENABLED@)
+else ifneq (, @JSCENABLED@)
     JSENGINE=jsc
-else
-ifneq (, @JSV8ENABLED@)
+else ifneq (, @JSV8ENABLED@)
     JSENGINE=v8
 else
     # Shouldn't happen, but avoid empty value if it does.
     JSENGINE=node
-endif
-endif
-endif
 endif
 
 # ----------------------------------------------------------------
@@ -791,9 +787,11 @@ else ifeq (napi,$(JSENGINE)) # napi must be compiled as c++
 else ifeq (v8,$(JSENGINE)) # v8 must be compiled as c++
 	$(CXX) -c $(CCSHARED) $(CPPFLAGS) $(CXXFLAGS) $(ICXXSRCS) $(SRCDIR_SRCS) $(INCLUDES) $(JSINCLUDES)
 	$(CXXSHARED) $(CXXFLAGS) $(LDFLAGS) $(OBJS) $(IOBJS) $(JSDYNAMICLINKING) $(LIBS) $(CPP_DLLIBS) -o $(LIBPREFIX)$(TARGET)$(SO)
-else
+else ifeq (jsc,$(JSENGINE))
 	$(CC) -c $(CCSHARED) $(CPPFLAGS) $(CFLAGS) $(ISRCS) $(SRCDIR_SRCS) $(INCLUDES) $(JSINCLUDES)
 	$(LDSHARED) $(CCSHARED) $(CFLAGS) $(LDFLAGS) $(OBJS) $(IOBJS) $(JSDYNAMICLINKING) $(LIBS) -o $(LIBPREFIX)$(TARGET)$(SO)
+else ifeq (wasm,$(JSENGINE))
+	echo $(EMCXX) $(EMCXXFLAGS) -lembind $*_wrap.cxx -sMODULARIZE=1 -sEXPORT_NAME=createWasm -sEXPORTED_RUNTIME_METHODS='["UTF8ToString","lengthBytesUTF8","stringToUTF8","count_emval_handles"]' -sEXPORTED_FUNCTIONS=@$*_wrap.cxx.exports -o $*_wrap_wasm.js
 endif
 
 javascript_build_cpp: $(SRCDIR_SRCS)
