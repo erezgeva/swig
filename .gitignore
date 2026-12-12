@@ -164,6 +164,9 @@ Examples/java/doxygen/javadocs
 Examples/test-suite/javascript/*/
 *.gyp
 
+# Julia
+Examples/julia/*/example.jl
+
 # Lua
 Examples/lua/dual/dual
 Examples/lua/dual/swigluarun.h
