@@ -113,6 +113,16 @@ case "$SWIGLANG" in
 				;;
 		esac
 		;;
+	"julia")
+		if [[ -z "`which julia`" ]] || [[ "`julia --version`" != "$VER" ]]; then
+			julia_ver="`echo "$VER" | sed 's/^\([0-9]\+\.[0-9]\+\+\)\..*/\1/'`"
+			cd /tmp
+			curl -sSLo julia.tar.gz https://julialang-s3.julialang.org/bin/linux/x64/$julia_ver/julia-$VER-linux-x86_64.tar.gz
+			tar -xf julia.tar.gz
+			sudo mv julia-* /opt/julia
+			sudo ln -fs /opt/julia/bin/julia /bin/julia
+		fi
+		;;
 	"guile")
 		$RETRY sudo apt-get -qq install guile-${VER:-2.2}-dev
 		;;
