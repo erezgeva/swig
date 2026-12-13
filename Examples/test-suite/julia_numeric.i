@@ -1,6 +1,5 @@
 %module julia_numeric
 
-#ifdef SWIGJULIA
 %typemap(ctype) long long boxed "jl_value_t *"
 %typemap(jltype) long long boxed "Any"
 %typemap(jlparam) long long boxed "Any"
@@ -8,8 +7,6 @@
   if (!SWIG_IsOK(SWIG_AsVal_long_SS_long($input, &$1)))
     throw std::runtime_error("integer conversion failed");
 %}
-
-#endif
 
 %inline %{
 const int &int_result() { static const int value = -123; return value; }

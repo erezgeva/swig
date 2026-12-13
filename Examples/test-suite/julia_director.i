@@ -20,7 +20,6 @@ public:
 };
 %}
 
-#ifdef SWIGJULIA
 %inline %{
 #include <julia.h>
 bool caught_frame_restored(Callback &callback) {
@@ -33,4 +32,3 @@ bool caught_frame_restored(Callback &callback) {
   return false;
 }
 %}
-#endif

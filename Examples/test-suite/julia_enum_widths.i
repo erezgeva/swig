@@ -1,30 +1,8 @@
-%module julia_cpp11_enum_widths
+%module julia_enum_widths
 %include <std_pair.i>
-#ifdef SWIGJULIA
 %warnfilter(465) unsupported_pointer_pair;
-#endif
 %ignore Hidden;
 %rename(Renamed) Original;
-#ifdef SWIGCSHARP
-// C# constant expressions need C# suffixes and the renamed enumerator.
-%csconstvalue("(-9223372036854775807L - 1)") SignedWide::Low;
-%csconstvalue("(1UL << 63)") UnsignedWide::Middle;
-%csconstvalue("Renamed") Alias;
-#endif
-#ifdef SWIGD
-// D requires its own integer suffixes and the renamed enumerator.
-%dconstvalue("(-9223372036854775807L - 1)") SignedWide::Low;
-%dconstvalue("(1UL << 63)") UnsignedWide::Middle;
-%dconstvalue("18446744073709551615UL") UnsignedWide::High;
-%dconstvalue("18446744073709551615UL") AnonymousHigh;
-%dconstvalue("Renamed") Alias;
-#endif
-#ifdef SWIGGO
-// TODO: Go wraps anonymous enum constants as int regardless of their underlying type.
-%ignore AnonymousHigh;
-%rename(ordinary_value) ordinary;
-%rename(nested_value) EnumOwner::nested;
-#endif
 %inline %{
 #include <limits>
 enum Ordinary { First = -2, Hidden = 12, Next, Original = 0x20, Alias = Original, Expression = (1 << 8) };
@@ -62,7 +40,6 @@ struct EnumOwner {
 };
 %}
 
-#ifdef SWIGJULIA
 // Other backends retain the shared const-enum typedef local/cast limitation.
 %inline %{
 typedef const SignedWide ConstSignedWide;
@@ -108,4 +85,3 @@ bool alias_initializers(ChainedSignedWide initialized, ChainedSignedWide default
   return initialized == SignedWide::Low && defaulted == SignedWide::High;
 }
 %}
-#endif

@@ -17,14 +17,11 @@ struct Bag {
 };
 %}
 
-#ifdef SWIGJULIA
 %typemap(ctype)    Bag, const Bag& "void*"
 %typemap(jltype)   Bag, const Bag& "Any"
 %typemap(jlparam)  Bag, const Bag& "Any"
 %typemap(in)       const Bag& "{ static Bag _swig_bag; $1 = &_swig_bag; }"
 %typemap(typecheck, precedence=2000) const Bag& "$1 = 1;"
-
-#endif
 
 %inline %{
 /* Complementary wildcard positions and trailing defaults. */

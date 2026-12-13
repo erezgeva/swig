@@ -21,9 +21,7 @@ Tracked* null_pointer() { return 0; }
 Tracked make_value() { return Tracked(18); }
 %}
 
-#ifdef SWIGJULIA
 %typemap(jlparam) const Tracked& unchecked "Any"
-#endif
 %inline %{
 int unchecked_get(const Tracked& unchecked) { return unchecked.get(); }
 %}

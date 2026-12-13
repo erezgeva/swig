@@ -1,7 +1,7 @@
 using Test
-include(joinpath(pwd(), "julia_cpp11_enum_widths.jl"))
-using .julia_cpp11_enum_widths
-const m = julia_cpp11_enum_widths
+include(joinpath(pwd(), "julia_enum_widths.jl"))
+using .julia_enum_widths
+const m = julia_enum_widths
 
 @test Integer(Ordinary_Next) == 13
 @test Integer(Ordinary_Renamed) == 32
