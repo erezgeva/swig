@@ -1019,6 +1019,13 @@ int SWIG_main(int argc, char *argv[], const TargetLanguageModule *tlm) {
   input_file = NewString(argv[argc - 1]);
   Swig_filename_correct(input_file);
 
+  // Some modules uses sub modules
+  Language *subMod = lang->getSubModule();
+  if (subMod) {
+    delete lang;
+    lang = subMod;
+  }
+
   // If the user has requested to check out a file, handle that
   if (checkout) {
     DOH *s;

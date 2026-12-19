@@ -3889,6 +3889,26 @@ String *Language::composeOutputType(Node *n, List *types) {
   return Len(types) == 1 ? Copy(Getitem(types, 0)) : 0;
 }
 
+/* ----------------------------------------------------------------------
+ * Language::getSubModule()
+ *
+ * Sub-mododles are using of a differennt API for the same target language!
+ *
+ * That means that the 'main()', 'nestedClassesSupport()' and 'kwargsSupport()' methods
+ * are absent from submodules. Only module methods are used!
+ *
+ * So:
+ * - All target language parsing of command line is done in module main().
+ * - Been a nested classes support is a target language property!
+ * - useing kwargs
+ *
+ * Returns new sub-module Language object or NULL to stay with current module Language.
+ * ---------------------------------------------------------------------- */
+
+Language *Language::getSubModule() {
+  return 0;
+}
+
 Language *Language::instance() {
   return this_;
 }

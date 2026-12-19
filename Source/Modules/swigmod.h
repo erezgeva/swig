@@ -220,6 +220,7 @@ public:
   virtual String *defaultExternalRuntimeFilename();                             /* the default filename for the external runtime */
   virtual void replaceSpecialVariables(String *method, String *tm, Parm *parm); /* Language specific special variable substitutions for $typemap() */
   virtual String *composeOutputType(Node *n, List *types);                      /* Language specific type describing all the values a function returns */
+  virtual Language *getSubModule();                                             /* get submodule laguage object */
 
   /* Runtime is C++ based, so extern "C" header section */
   void enable_cplus_runtime_mode();
