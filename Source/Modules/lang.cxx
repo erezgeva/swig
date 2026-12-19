@@ -357,7 +357,7 @@ Dispatcher::AccessMode Dispatcher::accessModeFromString(String *access) {
 }
 
 /* Allocators */
-Language::Language() :
+Language::Language(Language *parent) :
   none_comparison(NewString("$arg != 0")),
   director_ctor_code(NewString("")),
   director_prot_ctor_code(0),
@@ -367,6 +367,11 @@ Language::Language() :
   overloading(0),
   multiinput(0),
   cplus_runtime(0) {
+  /*
+   * The sub module Language object replace the module Language object.
+   * Language remains singelton!
+   */
+  assert(this_ == parent);
   symbolAddScope("");  // create top level/global symbol table scope
   argc_template_string = NewString("argc");
   argv_template_string = NewString("argv[%d]");
@@ -374,7 +379,6 @@ Language::Language() :
   /* Default director constructor code, passed to Swig_ConstructorToFunction */
   Printv(director_ctor_code, "if ($comparison) { /* subclassed */\n", "  $director_new\n", "} else {\n", "  $nondirector_new\n", "}\n", NIL);
 
-  assert(!this_);
   this_ = this;
 }
 
@@ -382,7 +386,9 @@ Language::~Language() {
   Delete(symtabs);
   Delete(director_ctor_code);
   Delete(none_comparison);
-  this_ = 0;
+  /* Ensure sub-module did not replace the module! */
+  if (this_ == this)
+    this_ = NULL;
 }
 
 /* -----------------------------------------------------------------------------
@@ -3891,6 +3897,26 @@ void Language::replaceSpecialVariables(String *method, String *tm, Parm *parm) {
 String *Language::composeOutputType(Node *n, List *types) {
   (void)n;
   return Len(types) == 1 ? Copy(Getitem(types, 0)) : 0;
+}
+
+/* ----------------------------------------------------------------------
+ * Language::getSubModule()
+ *
+ * Sub-mododles are using of a differennt API for the same target language!
+ *
+ * That means that the 'main()', 'nestedClassesSupport()' and 'kwargsSupport()' methods
+ * are absent from submodules. Only module methods are used!
+ *
+ * So:
+ * - All target language parsing of command line is done in module main().
+ * - Been a nested classes support is a target language property!
+ * - using kwargs
+ *
+ * Returns new sub-module Language object or NULL to stay with current module Language.
+ * ---------------------------------------------------------------------- */
+
+Language *Language::getSubModule() {
+  return 0;
 }
 
 Language *Language::instance() {
