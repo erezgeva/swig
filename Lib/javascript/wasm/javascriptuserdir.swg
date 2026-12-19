@@ -2,7 +2,7 @@
 
 #define %stubcode    %insert("stubs")
 
-#ifdef SWIG_STUBS_ENABLED
+#ifdef SWIG_JAVASCRIPT_WASM_STUBS_EN
 
 /* Widening tables -- same slot names as python.cxx for cross-target
    compatibility.  Bodies are language-neutral 'NAME=TYPES' strings. */

@@ -12,9 +12,13 @@
 #include "swigmod.h"
 #include <ctype.h> /* isalnum (cpp_to_ts: drop X:: qualified prefixes) */
 
+/*
 static const char *usage = "\
 WebAssembly+JS Options (use with -wasm-js):\n\
   -stubs       Emit TypeScript .d.ts declarations alongside .js/.cpp\n";
+*/
+
+static bool wasm_stubs = false;
 
 class WASM_JS : public Language {
 private:
@@ -69,7 +73,7 @@ private:
   String *f_stubs_class_body;
 
   int ctor_overload_count;
-  int stubs;
+  bool stubs;
   bool class_has_base;
 
 public:
@@ -121,9 +125,26 @@ public:
     f_stubs_module(0),
     f_stubs_class_body(0),
     ctor_overload_count(0),
-    stubs(0),
+    stubs(wasm_stubs),
     class_has_base(false) {
+    SWIG_library_directory("javascript/wasm");
+    Preprocessor_define("SWIGJAVASCRIPT 1", 0);
+    Preprocessor_define("SWIG_JAVASCRIPT_WASM 1", 0);
+    if (stubs)
+      Preprocessor_define("SWIG_JAVASCRIPT_WASM_STUBS_EN 1", 0);
+    SWIG_config_file("javascript.swg");
+    allow_overloading();
     directorLanguage();
+  }
+  virtual void main(int argc, char *argv[]) {
+    for (int i = 1; i < argc; ++i) {
+      if (argv[i] && strcmp(argv[i], "-stubs") == 0) {
+        stubs = true;                                               // => wasm_stubs
+        Preprocessor_define("SWIG_JAVASCRIPT_WASM_STUBS_EN 1", 0);  // => constructor
+        Swig_mark_arg(i);
+        break;
+      }
+    }
   }
 
   /* Allocate a unique-per-(scope, name) C identifier suffix. */
@@ -188,24 +209,6 @@ public:
 
   virtual int functionWrapper(Node *) {
     return SWIG_OK;
-  }
-  virtual void main(int argc, char *argv[]) {
-    for (int i = 1; i < argc; ++i) {
-      if (!argv[i])
-        continue;
-      if (strcmp(argv[i], "-help") == 0) {
-        fputs(usage, stdout);
-      } else if (strcmp(argv[i], "-stubs") == 0) {
-        stubs = 1;
-
-        Preprocessor_define("SWIG_STUBS_ENABLED", 0);
-        Swig_mark_arg(i);
-      }
-    }
-    SWIG_library_directory("javascript/wasm");
-    Preprocessor_define("SWIGWASMJS 1", 0);
-    SWIG_config_file("javascript.swg");
-    allow_overloading();
   }
 
   virtual int top(Node *n) {
