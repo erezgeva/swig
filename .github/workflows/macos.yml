@@ -91,10 +91,8 @@ jobs:
           os: macos-15
         - SWIGLANG: java
           VER: 17
-          os: macos-15
         - SWIGLANG: java
           VER: 21
-          os: macos-15
         - SWIGLANG: java
           CPPSTD: c++20
           VER: 25
@@ -110,13 +108,11 @@ jobs:
           VER: '3.13'
         - SWIGLANG: python
           VER: '3.14'
-          os: macos-15
         - SWIGLANG: python
           COMPILER: gcc
           GCC: 15
           CSTD: gnu99
         - SWIGLANG: python
-          os: macos-15
         - SWIGLANG: ruby
           VER: '3.2'
           os: macos-15
@@ -127,7 +123,6 @@ jobs:
           VER: '3.3'
         - SWIGLANG: ruby
           VER: '3.4'
-          os: macos-15
         - SWIGLANG: ruby
           VER: '4.0'
         - SWIGLANG: ruby
