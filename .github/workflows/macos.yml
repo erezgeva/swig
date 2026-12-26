@@ -63,6 +63,13 @@ jobs:
     # https://github.com/actions/runner-images/tree/main/images/macos
     runs-on: ${{ matrix.os || 'macos-26' }}
 
+    # Mitigate GitHub Apple Silicon runner shortage by serializing jobs
+    # GitHub cutoff jobs if they fail having a runner in 15 minutes
+    # Serializing increase the chance to get one on time
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.run_id }}-${{ matrix.os || 'macos-26' }}
+      cancel-in-progress: false
+
     # The name of the test follow the tested language
     name: >
       ${{ matrix.SWIGLANG || 'none' }} ${{ matrix.VER }}
@@ -77,6 +84,10 @@ jobs:
     needs: [clang-format]
 
     strategy:
+      # Mitigate GitHub Apple Silicon runner shortage by serializing jobs
+      # GitHub cutoff jobs if they fail having a runner in 15 minutes
+      # Serializing increase the chance to get one on time
+      max-parallel: 2
       matrix:
         include:
         - SWIGLANG: ''
