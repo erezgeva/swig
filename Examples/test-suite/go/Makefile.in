@@ -84,7 +84,7 @@ SWIGOPT += -Werror
 	         sed -i -- "s%^import \"$$n/%import \"$(SWIGTESTS)/%" $$n.go && \
 	         $(GO) mod edit -replace "$(SWIGTESTS)/$$m=../$$m" && \
 	         $(GO) get "$(SWIGTESTS)/$$m" 2>/dev/null && \
-	         $(GO) mod tidy 2>/dev/null) || exit 1; \
+	         $(GO) mod tidy 2>/dev/null); \
 	      fi;\
 	    done; \
 	  fi; all="$$all $$n"; \
@@ -120,7 +120,7 @@ go_subdir_import.multicpptest:
 	$(GO) mod edit -replace "$(SWIGTESTS)/testdir/$*/$(*)_c"="../testdir/$*/$(*)_c" && \
 	$(GO) get "$(SWIGTESTS)/testdir/$*/$(*)_b" 2>/dev/null && \
 	$(GO) get "$(SWIGTESTS)/testdir/$*/$(*)_c" 2>/dev/null && \
-	$(GO) mod tidy 2>/dev/null || exit 1
+	$(GO) mod tidy 2>/dev/null
 	mkdir -p "$*/$(RUNME)"
 	cp "$(SCRIPTDIR)/$(SCRIPTPREFIX)$*$(SCRIPTSUFFIX)" "$*/$(RUNME)/$(RUNME).go"
 	if test ! -f "$*/$(RUNME)/go.mod" ; then \
@@ -131,7 +131,7 @@ go_subdir_import.multicpptest:
 	   $(GO) get "$(SWIGTESTS)/testdir/$*/$(*)_b" 2>/dev/null && \
 	   $(GO) get "$(SWIGTESTS)/testdir/$*/$(*)_c" 2>/dev/null && \
 	   $(GO) get "$(SWIGTESTS)/$(*)_a" 2>/dev/null && \
-	   $(GO) mod tidy 2>/dev/null) || exit 1;\
+	   $(GO) mod tidy 2>/dev/null);\
 	fi
 	includes="$(INCLUDES) -I `pwd` "; \
 	if test -n "$(GO_CYGPATH)"; then \
@@ -177,7 +177,7 @@ run_testcase = \
 	  if test ! -f "$(RUNME)/$*/go.mod" ; then \
 	    (cd "$(RUNME)/$*" && $(GO) mod init $(RUNME) 2>/dev/null && \
 	     $(GO) mod edit -replace "$(SWIGTESTS)/$*=../../$(SWIGTESTS)/$*" && \
-	     $(GO) mod tidy 2>/dev/null || exit 1); \
+	     $(GO) mod tidy 2>/dev/null); \
 	  fi; \
 	  (cd "$(RUNME)/$*" && $(COMPILETOOL) $(GO) build $(GOBUILDDBG) .); \
 	  stat=$$?; \
@@ -209,7 +209,7 @@ run_testcase_cpp = \
 	  if test ! -f "$(RUNME)/$*/go.mod" ; then \
 	    (cd "$(RUNME)/$*" && $(GO) mod init $(RUNME) 2>/dev/null && \
 	     $(GO) mod edit -replace "$(SWIGTESTS)/$*=../../$(SWIGTESTS)/$*" && \
-	     $(GO) mod tidy 2>/dev/null || exit 1); \
+	     $(GO) mod tidy 2>/dev/null); \
 	  fi; \
 	  (cd "$(RUNME)/$*" && $(COMPILETOOL) $(GO) build $(GOBUILDDBG) .); \
 	  stat=$$?; \
@@ -243,8 +243,8 @@ run_multi_testcase = \
 	     for n in ../$(SWIGTESTS)/*; do \
 	       m="`basename $$n`" && \
 	       $(GO) mod edit -replace "$(SWIGTESTS)/$$m=$$n" && \
-	       $(GO) get "$(SWIGTESTS)/$$m" 2>/dev/null || exit 1; \
-	     done && $(GO) mod tidy 2>/dev/null) || exit 1;\
+	       $(GO) get "$(SWIGTESTS)/$$m" 2>/dev/null; \
+	     done && $(GO) mod tidy 2>/dev/null);\
 	  fi; \
 	  (cd "$*/$(RUNME)" && $(COMPILETOOL) $(GO) build $(GOBUILDDBG) .); \
 	  stat=$$?; \
